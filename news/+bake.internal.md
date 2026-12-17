@@ -1,0 +1,1 @@
+Build the images with `docker buildx bake` (`docker-bake.hcl`) and `docker/bake-action`, test them with a ZODB smoke test on native amd64 and arm64 runners before every release, check the ZEO pins against Plone's constraints weekly, and keep GitHub Actions up to date with Dependabot. @fredvd

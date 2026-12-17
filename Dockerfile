@@ -1,40 +1,37 @@
 # syntax=docker/dockerfile:1
+# Build arguments are normally set by docker-bake.hcl, one set per Plone release.
 ARG PYTHON_VERSION=3.13
 FROM python:${PYTHON_VERSION}-slim-trixie AS base
+
 FROM base AS builder
 
-ENV ZEO_VERSION=6.1.0
-
-RUN <<EOT
-    set -e
-    apt-get update
-    apt-get -y upgrade
-    buildDeps="build-essential"
-    apt-get install -y --no-install-recommends $buildDeps
-    apt-get clean
-    rm -rf /var/lib/apt/lists/*
-    python -m venv /app
-EOT
+ARG ZEO_VERSION=6.3
 
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 
-ENV UV_LINK_MODE=copy
-ENV UV_COMPILE_BYTECODE=1
-ENV UV_PYTHON_DOWNLOADS=never
-ENV UV_PYTHON=python${PYTHON_VERSION}
-ENV UV_PROJECT_ENVIRONMENT=/app
+ENV UV_LINK_MODE=copy \
+    UV_COMPILE_BYTECODE=1 \
+    UV_PYTHON_DOWNLOADS=never
 
 RUN --mount=type=cache,target=/root/.cache <<EOT
     set -e
-    uv pip install --python=$UV_PROJECT_ENVIRONMENT "zeo==${ZEO_VERSION}"
+    python -m venv /app
+    uv pip install --python=/app/bin/python "zeo==${ZEO_VERSION}"
 EOT
 
 FROM base
 
+ARG PLONE_VERSION
+ARG ZEO_VERSION=6.3
+
 LABEL maintainer="Plone Community <dev@plone.org>" \
-      org.label-schema.name="plone-zeo" \
-      org.label-schema.description="ZEO (ZODB) Server." \
-      org.label-schema.vendor="Plone Foundation"
+      org.opencontainers.image.title="plone-zeo" \
+      org.opencontainers.image.description="ZEO (ZODB) server for Plone ${PLONE_VERSION}" \
+      org.opencontainers.image.vendor="Plone Foundation" \
+      org.opencontainers.image.licenses="GPL-2.0-only" \
+      org.opencontainers.image.source="https://github.com/plone/container-zeo" \
+      org.plone.plone-version="${PLONE_VERSION}" \
+      org.plone.zeo-version="${ZEO_VERSION}"
 
 COPY --from=builder /app /app
 
