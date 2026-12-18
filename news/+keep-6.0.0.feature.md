@@ -1,0 +1,1 @@
+Keep the published `6.0.0` image unchanged as a fallback: the new Plone 6.0 image, still with ZEO 6.0.0, is version `6.0.1`. Published full-version tags are listed in `docker-bake.hcl`, and the build fails if a release would overwrite one. @fredvd

@@ -1,0 +1,1 @@
+Publish one image per supported Plone release (6.0, 6.1 and 6.2), each with the ZEO version that Plone release pins, for `linux/amd64` and `linux/arm64`. Images are tagged with an image version (`6.3.0`, `6.3`) and the Plone release (`plone-6.2`). @fredvd

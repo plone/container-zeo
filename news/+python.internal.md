@@ -1,0 +1,1 @@
+Use Python 3.13 on Debian trixie (3.12 for the Plone 6.0 image, as ZEO 6.0.0 does not support 3.13), and no longer install `build-essential`: all dependencies ship wheels for both platforms. @1letter @fredvd

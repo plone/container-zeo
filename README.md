@@ -16,24 +16,33 @@
 
 </div>
 
-A ZEO Server [Docker](https://docker.com) image using Python 3 and [pip](https://pip.pypa.io/en/stable/).
+A ZEO server [Docker](https://docker.com) image for Plone, for `linux/amd64` and `linux/arm64`.
 
 
-## Supported tags and respective Dockerfile links
+## Supported tags and Plone releases
 
-### Latest
+There is one image per supported Plone release. Each contains the ZEO version that this Plone release pins in its [constraints](https://dist.plone.org/release/).
 
-- `6, 6.1, 6.1.0, latest` [(6.1.0/Dockerfile)](https://github.com/plone/container-zeo/blob/v6.1.0/Dockerfile)
+| Plone release | ZEO   | Python | Tags                                       |
+| ------------- | ----- | ------ | ------------------------------------------ |
+| 6.2           | 6.3   | 3.13   | `plone-6.2`, `6.3.0`, `6.3`, `6`, `latest` |
+| 6.1           | 6.2   | 3.13   | `plone-6.1`, `6.2.0`, `6.2`                |
+| 6.0           | 6.0.0 | 3.12   | `plone-6.0`, `6.0.1`, `6.0`                |
 
+Use the `plone-<release>` tag matching your Plone backend, for example `plone/plone-zeo:plone-6.2`.
 
-### Nightly build
+The other tags are image versions. They follow the ZEO version, but do not match Plone release numbers: `plone/plone-zeo:6.2` contains ZEO 6.2, the version used by Plone **6.1**.
+A new image of the same ZEO version gets a new patch number: `6.0.1` contains ZEO 6.0.0.
 
-- `nightly` [(Dockerfile.nightly)](https://github.com/plone/container-zeo/blob/main/Dockerfile.nightly)
+Published full-version tags, such as `6.0.0`, are never overwritten, so you can keep using them as a fallback.
 
+Any ZEO 6 server works with Plone 6.0, 6.1 and 6.2 clients. The matching image runs the ZEO version each Plone release was tested with.
+
+All images are built from [main](https://github.com/plone/container-zeo/blob/main/Dockerfile) and rebuilt weekly to include Debian and Python security updates.
 
 ### Previous
 
-- `6, 6.0, 6.0.0, latest` [(6.0.0/Dockerfile)](https://github.com/plone/container-zeo/blob/v6.0.0/Dockerfile)
+These tags are no longer updated.
 
 - `5.4, 5.4.1` [(5.4.1/Dockerfile)](https://github.com/plone/container-zeo/blob/v5.4.1/Dockerfile)
 
@@ -75,6 +84,36 @@ COPY mylocalconfig /app/etc/zeo.conf
 ```
 And then build the new image and start the container.
 
+
+## Development
+
+The images are defined in [`docker-bake.hcl`](./docker-bake.hcl): one entry in `RELEASES` per Plone release.
+
+```shell
+make build        # build all images for your machine's platform
+make test         # build, then run the smoke test on each image
+make check-pins   # compare the ZEO versions with Plone's constraints
+make print        # show the resolved build matrix and tags
+```
+
+### Add a Plone release
+
+1. Add a line to `RELEASES` in `docker-bake.hcl` with the Plone release, the ZEO version its constraints pin, and the Python version.
+   Use the ZEO version as the image `version`, or bump its last number if that tag was published before.
+2. Move `LATEST_PLONE` if it is the newest release.
+3. Update the table above and add a news entry.
+
+### Release a new image version
+
+The weekly rebuild updates the existing tags. For a change people should be able to pin, such as a new Python version, bump the `version` of the release and add the old version to `PUBLISHED_VERSIONS` in `docker-bake.hcl`.
+The build fails if a release reuses a version from that list.
+
+Merging to `main` builds, tests and pushes all images.
+
+### Change log
+
+Add a news fragment for every change, as described in the [Plone contributing guide](https://6.docs.plone.org/contributing/index.html#contributing-change-log-label), for example `news/+my-change.feature.md`.
+Run `make changelog` to collect them in [CHANGELOG.md](./CHANGELOG.md).
 
 ## Contribute
 
